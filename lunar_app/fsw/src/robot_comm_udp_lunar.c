@@ -146,6 +146,7 @@ bool sendNavigationPoseCmd( CommData_t* _cd, float _x, float _y, float _theta)
 bool receiveJointStateTlm(CommData_t* _cd,
      float _joints[17],
      float* _x, float* _y, float* _z, float* _qx, float* _qy,float* _qz,float* _qw,
+     uint8_t* _nav_status,
      int32_t* _sec, uint32_t* _nanosec)
 {
      ssize_t buffer_rcvd_size;
@@ -187,6 +188,10 @@ bool receiveJointStateTlm(CommData_t* _cd,
 
        memcpy(_qw, bp + offset, sizeof(float));
        offset += sizeof(float);
+
+      // Navigation status
+      memcpy(_nav_status, bp + offset, sizeof(uint8_t));
+      offset += sizeof(uint8_t);
 
       // Sec
       memcpy(_sec, bp + offset, sizeof(int32_t));
