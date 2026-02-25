@@ -36,6 +36,14 @@
 LunarAppData_t LunarAppData;
 CommData_t commData;
 
+// Navigation status enum
+typedef enum
+{
+    NAV_STATUS_IDLE = 0,
+    NAV_STATUS_IN_PROGRESS = 1,
+    NAV_STATUS_DONE = 2
+} NavigationStatus_t;
+
 typedef struct
 {
     CFE_MSG_TelemetryHeader_t  TlmHeader;
@@ -47,6 +55,7 @@ typedef struct
     float qy;
     float qz;
     float qw;
+    uint8_t nav_status;
 } JointStateData_t;
 
 typedef struct
@@ -361,13 +370,15 @@ int32 LunarAppReportHousekeeping(const CFE_MSG_CommandHeader_t *Msg)
        &tlm_joint_state.qy,
        &tlm_joint_state.qz,
        &tlm_joint_state.qw,
+       &tlm_joint_state.nav_status,
        &sec, &nanosec))
        return CFE_SUCCESS;
 
-     OS_printf("Size of tlm header: %ld, size of Tlm data size: %ld. data pose: %f %f %f -- %f %f %f %f \n",
+     OS_printf("Size of tlm header: %ld, size of Tlm data size: %ld. data pose: %f %f %f -- %f %f %f %f, nav_status: %d\n",
             sizeof(CFE_MSG_TelemetryHeader_t), sizeof(tlm_joint_state),
             tlm_joint_state.x, tlm_joint_state.y, tlm_joint_state.z,
-            tlm_joint_state.qx, tlm_joint_state.qy, tlm_joint_state.qz, tlm_joint_state.qw);
+            tlm_joint_state.qx, tlm_joint_state.qy, tlm_joint_state.qz, tlm_joint_state.qw,
+            tlm_joint_state.nav_status);
 
      // If data received from robot update telemetry data
      // to send back to ground

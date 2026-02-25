@@ -26,6 +26,7 @@ bool sendNavigationPoseCmd( CommData_t* _cd, float _x, float _y, float _theta);
 bool receiveJointStateTlm(CommData_t* _cd,
   float _joints[17],
   float* _x, float* _y, float* _z, float* _qx, float* _qy,float* _qz,float* _qw,
+  uint8_t* _nav_status,
   int32_t* _sec, uint32_t* _nanosec);
 
 #endif // __ROBOT_COMM_UDP_LUNAR_H__
