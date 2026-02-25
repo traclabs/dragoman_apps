@@ -111,6 +111,14 @@ bool receiveJointStateTlm(CommData_t* _cd,
      float _port_bga[4], float* _port_sarj,
      float _starboard_bga[4], float* _starboard_sarj,
      float _js_outrigger[4],
+     uint8_t* _motion_status_mbs,
+     uint8_t* _motion_status_canadarm2,
+     uint8_t* _motion_status_dextre_body,
+     uint8_t* _motion_status_dextre_arm_1,
+     uint8_t* _motion_status_dextre_arm_2,
+     uint8_t* _motion_status_sarj,
+     uint8_t* _motion_status_port_bga,
+     uint8_t* _motion_status_starboard_bga,
      int32_t* _sec, uint32_t* _nanosec)
 {
      ssize_t buffer_rcvd_size;
@@ -193,16 +201,41 @@ bool receiveJointStateTlm(CommData_t* _cd,
       {
        memcpy(&_js_outrigger[i], bp + offset, sizeof(float));
        offset += sizeof(float);
-      }
+       }
 
-      // Sec
-      memcpy(_sec, bp + offset, sizeof(int32_t));
-      offset += sizeof(int32_t);
-      memcpy(_nanosec, bp + offset, sizeof(uint32_t));
-      offset += sizeof(uint32_t);
+       // Motion status fields
+       memcpy(_motion_status_mbs, bp + offset, sizeof(uint8_t));
+       offset += sizeof(uint8_t);
 
-      return true;
-    }
+       memcpy(_motion_status_canadarm2, bp + offset, sizeof(uint8_t));
+       offset += sizeof(uint8_t);
+
+       memcpy(_motion_status_dextre_body, bp + offset, sizeof(uint8_t));
+       offset += sizeof(uint8_t);
+
+       memcpy(_motion_status_dextre_arm_1, bp + offset, sizeof(uint8_t));
+       offset += sizeof(uint8_t);
+
+       memcpy(_motion_status_dextre_arm_2, bp + offset, sizeof(uint8_t));
+       offset += sizeof(uint8_t);
+
+       memcpy(_motion_status_sarj, bp + offset, sizeof(uint8_t));
+       offset += sizeof(uint8_t);
+
+       memcpy(_motion_status_port_bga, bp + offset, sizeof(uint8_t));
+       offset += sizeof(uint8_t);
+
+       memcpy(_motion_status_starboard_bga, bp + offset, sizeof(uint8_t));
+       offset += sizeof(uint8_t);
+
+       // Sec
+       memcpy(_sec, bp + offset, sizeof(int32_t));
+       offset += sizeof(int32_t);
+       memcpy(_nanosec, bp + offset, sizeof(uint32_t));
+       offset += sizeof(uint32_t);
+
+       return true;
+     }
 
   return false;
 }

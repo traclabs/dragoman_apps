@@ -36,6 +36,14 @@
 MSSAppData_t MSSAppData;
 CommData_t commData;
 
+// Motion command status enum
+typedef enum
+{
+    MOTION_STATUS_IDLE = 0,
+    MOTION_STATUS_IN_PROGRESS = 1,
+    MOTION_STATUS_DONE = 2
+} MotionStatus_t;
+
 typedef struct
 {
     CFE_MSG_TelemetryHeader_t  TlmHeader;
@@ -51,6 +59,14 @@ typedef struct
     float starboard_bga[4];
     float starboard_sarj;
     float joints_outrigger[4];
+    uint8_t motion_status_mbs;
+    uint8_t motion_status_canadarm2;
+    uint8_t motion_status_dextre_body;
+    uint8_t motion_status_dextre_arm_1;
+    uint8_t motion_status_dextre_arm_2;
+    uint8_t motion_status_sarj;
+    uint8_t motion_status_port_bga;
+    uint8_t motion_status_starboard_bga;
 
 } JointStateData_t;
 
@@ -342,6 +358,14 @@ int32 MSSAppReportHousekeeping(const CFE_MSG_CommandHeader_t *Msg)
        tlm_joint_state.port_bga, &tlm_joint_state.port_sarj,
        tlm_joint_state.starboard_bga, &tlm_joint_state.starboard_sarj,
        tlm_joint_state.joints_outrigger,
+       &tlm_joint_state.motion_status_mbs,
+       &tlm_joint_state.motion_status_canadarm2,
+       &tlm_joint_state.motion_status_dextre_body,
+       &tlm_joint_state.motion_status_dextre_arm_1,
+       &tlm_joint_state.motion_status_dextre_arm_2,
+       &tlm_joint_state.motion_status_sarj,
+       &tlm_joint_state.motion_status_port_bga,
+       &tlm_joint_state.motion_status_starboard_bga,
        &sec, &nanosec))
        return CFE_SUCCESS;
 
