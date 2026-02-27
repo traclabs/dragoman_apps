@@ -29,6 +29,14 @@ bool receiveJointStateTlm(CommData_t* _cd,
   float _port_bga[4], float* _port_sarj,
   float _starboard_bga[4], float* _starboard_sarj,
   float _js_outrigger[4],
+  uint8_t* _motion_status_mbs,
+  uint8_t* _motion_status_canadarm2,
+  uint8_t* _motion_status_dextre_body,
+  uint8_t* _motion_status_dextre_arm_1,
+  uint8_t* _motion_status_dextre_arm_2,
+  uint8_t* _motion_status_sarj,
+  uint8_t* _motion_status_port_bga,
+  uint8_t* _motion_status_starboard_bga,
   int32_t* _sec, uint32_t* _nanosec);
 
 #endif // __ROBOT_COMM_UDP_ROVER_H__
