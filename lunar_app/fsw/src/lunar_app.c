@@ -44,7 +44,7 @@ typedef enum
     NAV_STATUS_DONE = 2
 } NavigationStatus_t;
 
-typedef struct
+typedef struct __attribute__((packed))
 {
     CFE_MSG_TelemetryHeader_t  TlmHeader;
     float joints[17];
@@ -56,7 +56,12 @@ typedef struct
     float qz;
     float qw;
     uint8_t nav_status;
-} JointStateData_t;
+    float battery_voltage;
+    float battery_current;
+    float battery_percentage;
+    uint8_t battery_charging;
+    float battery_temperature;
+} LunarTelemetryData_t;
 
 typedef struct
 {
@@ -73,7 +78,7 @@ typedef struct
     float theta;
 } NavigationPoseCommandData_t;
 
-JointStateData_t tlm_joint_state;
+LunarTelemetryData_t lunar_telemetry_data;
 GenericCommandData_t cmd_generic;
 NavigationPoseCommandData_t cmd_nav_pose;
 
@@ -182,7 +187,7 @@ int32 LunarAppInit(void)
     // Initialize housekeeping packet (clear user data area).
     CFE_MSG_Init(&LunarAppData.HkTlm.TlmHeader.Msg, CFE_SB_ValueToMsgId(LUNAR_APP_HK_TLM_MID), sizeof(LunarAppData.HkTlm));
 
-    CFE_MSG_Init(&tlm_joint_state.TlmHeader.Msg, CFE_SB_ValueToMsgId(LUNAR_APP_TLM_MID), sizeof(tlm_joint_state) );
+    CFE_MSG_Init(&lunar_telemetry_data.TlmHeader.Msg, CFE_SB_ValueToMsgId(LUNAR_APP_TLM_MID), sizeof(lunar_telemetry_data) );
 
     // Create Software Bus message pipe.
     status = CFE_SB_CreatePipe(&LunarAppData.CommandPipe, LunarAppData.PipeDepth, LunarAppData.PipeName);
@@ -358,37 +363,59 @@ bool getString(char _input_string[], int _input_size, int _start_index, char _ou
 int32 LunarAppReportHousekeeping(const CFE_MSG_CommandHeader_t *Msg)
 {
     {
-     // Read telemetry, if any
-     int32_t sec; uint32_t nanosec;
+     // Use local variables rather than using references to the memory-packed lunar_telemetry_data (which can cause issues because packed)
+     float joints[17];
+     float x, y, z, qx, qy, qz, qw;
+     uint8_t nav_status;
+     int32_t sec;
+     uint32_t nanosec;
 
      if(!receiveJointStateTlm(&commData,
-       tlm_joint_state.joints,
-       &tlm_joint_state.x,
-       &tlm_joint_state.y,
-       &tlm_joint_state.z,
-       &tlm_joint_state.qx,
-       &tlm_joint_state.qy,
-       &tlm_joint_state.qz,
-       &tlm_joint_state.qw,
-       &tlm_joint_state.nav_status,
+       joints,
+       &x, &y, &z,
+       &qx, &qy, &qz, &qw,
+       &nav_status,
        &sec, &nanosec))
+     {
        return CFE_SUCCESS;
+     }
 
-     OS_printf("Size of tlm header: %ld, size of Tlm data size: %ld. data pose: %f %f %f -- %f %f %f %f, nav_status: %d\n",
-            sizeof(CFE_MSG_TelemetryHeader_t), sizeof(tlm_joint_state),
-            tlm_joint_state.x, tlm_joint_state.y, tlm_joint_state.z,
-            tlm_joint_state.qx, tlm_joint_state.qy, tlm_joint_state.qz, tlm_joint_state.qw,
-            tlm_joint_state.nav_status);
+     // Copy values to packed struct
+     memcpy(lunar_telemetry_data.joints, joints, sizeof(joints));
+     lunar_telemetry_data.x = x;
+     lunar_telemetry_data.y = y;
+     lunar_telemetry_data.z = z;
+     lunar_telemetry_data.qx = qx;
+     lunar_telemetry_data.qy = qy;
+     lunar_telemetry_data.qz = qz;
+     lunar_telemetry_data.qw = qw;
+     lunar_telemetry_data.nav_status = nav_status;
+
+     // Hardcode battery telemetry values
+     lunar_telemetry_data.battery_voltage = 24.5f;       // 24.5 V
+     lunar_telemetry_data.battery_current = 2.3f;        // 2.3 A
+     lunar_telemetry_data.battery_percentage = 75.0f;    // 75%
+     lunar_telemetry_data.battery_charging = 0;          // Not charging
+     lunar_telemetry_data.battery_temperature = 25.0f;   // 25°C
+
+     OS_printf("Size of tlm header: %ld, size of Tlm data size: %ld. data pose: %f %f %f -- %f %f %f %f, nav_status: %d, battery: %f V, %f A, %f%%, charging: %d, temp: %f C\n",
+            sizeof(CFE_MSG_TelemetryHeader_t), sizeof(lunar_telemetry_data),
+            lunar_telemetry_data.x, lunar_telemetry_data.y, lunar_telemetry_data.z,
+            lunar_telemetry_data.qx, lunar_telemetry_data.qy, lunar_telemetry_data.qz, lunar_telemetry_data.qw,
+            lunar_telemetry_data.nav_status,
+            lunar_telemetry_data.battery_voltage, lunar_telemetry_data.battery_current,
+            lunar_telemetry_data.battery_percentage, lunar_telemetry_data.battery_charging,
+            lunar_telemetry_data.battery_temperature);
 
      // If data received from robot update telemetry data
      // to send back to ground
-      CFE_SB_TimeStampMsg(&tlm_joint_state.TlmHeader.Msg);
+     CFE_SB_TimeStampMsg(&lunar_telemetry_data.TlmHeader.Msg);
 
      // Send TELEMETRY back to ground (TransmitMsg)
      // update_header: If true, the sequence counter bit in the primary header will increase each time
      // If false, it will remain zero.
      bool update_header = true;
-     CFE_SB_TransmitMsg(&tlm_joint_state.TlmHeader.Msg, update_header);
+     CFE_SB_TransmitMsg(&lunar_telemetry_data.TlmHeader.Msg, update_header);
     }
 
     /*
