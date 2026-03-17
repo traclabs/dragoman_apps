@@ -61,6 +61,9 @@ typedef struct __attribute__((packed))
     float battery_percentage;
     uint8_t battery_charging;
     float battery_temperature;
+    float solar_panel_left;
+    float solar_panel_right;
+    float solar_panel_rear;
 } LunarTelemetryData_t;
 
 typedef struct
@@ -369,12 +372,14 @@ int32 LunarAppReportHousekeeping(const CFE_MSG_CommandHeader_t *Msg)
      uint8_t nav_status;
      int32_t sec;
      uint32_t nanosec;
+     float solar_left, solar_right, solar_rear;
 
      if(!receiveJointStateTlm(&commData,
        joints,
        &x, &y, &z,
        &qx, &qy, &qz, &qw,
        &nav_status,
+       &solar_left, &solar_right, &solar_rear,
        &sec, &nanosec))
      {
        return CFE_SUCCESS;
@@ -398,14 +403,20 @@ int32 LunarAppReportHousekeeping(const CFE_MSG_CommandHeader_t *Msg)
      lunar_telemetry_data.battery_charging = 0;          // Not charging
      lunar_telemetry_data.battery_temperature = 25.0f;   // 25°C
 
-     OS_printf("Size of tlm header: %ld, size of Tlm data size: %ld. data pose: %f %f %f -- %f %f %f %f, nav_status: %d, battery: %f V, %f A, %f%%, charging: %d, temp: %f C\n",
+     // Solar panel data from simulation
+     lunar_telemetry_data.solar_panel_left = solar_left;
+     lunar_telemetry_data.solar_panel_right = solar_right;
+     lunar_telemetry_data.solar_panel_rear = solar_rear;
+
+     OS_printf("Size of tlm header: %ld, size of Tlm data size: %ld. data pose: %f %f %f -- %f %f %f %f, nav_status: %d, battery: %f V, %f A, %f%%, charging: %d, temp: %f C, solar: %f %f %f W\n",
             sizeof(CFE_MSG_TelemetryHeader_t), sizeof(lunar_telemetry_data),
             lunar_telemetry_data.x, lunar_telemetry_data.y, lunar_telemetry_data.z,
             lunar_telemetry_data.qx, lunar_telemetry_data.qy, lunar_telemetry_data.qz, lunar_telemetry_data.qw,
             lunar_telemetry_data.nav_status,
             lunar_telemetry_data.battery_voltage, lunar_telemetry_data.battery_current,
             lunar_telemetry_data.battery_percentage, lunar_telemetry_data.battery_charging,
-            lunar_telemetry_data.battery_temperature);
+            lunar_telemetry_data.battery_temperature,
+            lunar_telemetry_data.solar_panel_left, lunar_telemetry_data.solar_panel_right, lunar_telemetry_data.solar_panel_rear);
 
      // If data received from robot update telemetry data
      // to send back to ground
