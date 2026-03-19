@@ -50,8 +50,8 @@ typedef struct
     float joints_boom_clpa[4];
     float joints_etvcg[8];
     float joints_canadarm[7];
-    float joints_dextre_arm_1[6];
-    float joints_dextre_arm_2[6];
+    float joints_dextre_arm_1[7];
+    float joints_dextre_arm_2[7];
     float joint_dextre_body;
     float joint_mbs;
     float port_bga[4];
@@ -77,8 +77,15 @@ typedef struct
     //char state[30];
 } GroupCommandData_t;
 
+typedef struct
+{
+    CFE_MSG_CommandHeader_t  TlmHeader;
+    char battery_name[30];
+} BatteryCommandData_t;
+
 JointStateData_t tlm_joint_state;
 GroupCommandData_t cmd_group;
+BatteryCommandData_t cmd_battery;
 
 void HighRateControlLoop(void);
 
@@ -296,6 +303,26 @@ void MSSAppProcessGroundCommand(CFE_SB_Buffer_t *SBBufPtr)
 
             // Send data to robot using the socket
             sendGroupCmd(&commData, group, state);
+        }
+             break;
+
+        case MSS_APP_GRASP_BATTERY_CC:
+        {
+            memcpy(&cmd_battery, SBBufPtr, sizeof(cmd_battery));
+            OS_printf("Cmd grasp battery: %s \n", cmd_battery.battery_name);
+
+            // Send grasp command to robot using the socket
+            sendBatteryCmd(&commData, cmd_battery.battery_name, "grasp");
+        }
+             break;
+
+        case MSS_APP_RELEASE_BATTERY_CC:
+        {
+            memcpy(&cmd_battery, SBBufPtr, sizeof(cmd_battery));
+            OS_printf("Cmd release battery: %s \n", cmd_battery.battery_name);
+
+            // Send release command to robot using the socket
+            sendBatteryCmd(&commData, cmd_battery.battery_name, "release");
         }
              break;
 

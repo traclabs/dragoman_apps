@@ -98,6 +98,31 @@ bool sendGroupCmd( CommData_t* _cd, char _group[30], char _state[30])
     return (res > 0);
 }
 
+/**
+ * @function sendBatteryCmd
+ */
+bool sendBatteryCmd( CommData_t* _cd, char _battery_name[30], const char* _command)
+{
+    uint8_t* buf     = NULL;
+    size_t   bufSize = 60*sizeof(char);
+
+    buf = (uint8_t*)malloc(bufSize);
+
+    size_t offset = 0;
+    memcpy(buf + offset, _battery_name, 30*sizeof(char));
+    offset += 30*sizeof(char);
+
+    memcpy(buf + offset, _command, 30*sizeof(char));
+    offset += 30*sizeof(char);
+
+    int res = sendto(_cd->sock_fd, buf, bufSize, 0, (const struct sockaddr *)&_cd->other_address, sizeof(_cd->other_address));
+
+    // Clean up
+    free(buf);
+
+    return (res > 0);
+}
+
 
 /**
  * @function receivePoseTlm
@@ -106,7 +131,7 @@ bool receiveJointStateTlm(CommData_t* _cd,
      float _js_boom_clpa[4],
      float _js_etvcg[8],
      float _js_canadarm[7],
-     float _js_dextre_arm_1[6], float _js_dextre_arm_2[6], float* _js_dextre_body,
+     float _js_dextre_arm_1[7], float _js_dextre_arm_2[7], float* _js_dextre_body,
      float* _js_mbs,
      float _port_bga[4], float* _port_sarj,
      float _starboard_bga[4], float* _starboard_sarj,
@@ -132,9 +157,9 @@ bool receiveJointStateTlm(CommData_t* _cd,
    // etvcg_cp8_pan_joint, etvcg_cp8_tilt_joint, etvcg_cp9_pan_joint, etvcg_cp9_tilt_joint
    // joint_canadarm2_1, joint_canadarm2_2, joint_canadarm2_3, joint_canadarm2_4, joint_canadarm2_5, joint_canadarm2_6, joint_canadarm2_7
    // joint_dextre_arm_1_elbow_pitch, joint_dextre_arm_1_shoulder_pitch, joint_dextre_arm_1_shoulder_roll
-   // joint_dextre_arm_1_shoulder_yaw, joint_dextre_arm_1_wrist_pitch_yaw, joint_dextre_arm_1_wrist_roll
+   // joint_dextre_arm_1_shoulder_yaw, joint_dextre_arm_1_wrist_pitch, joint_dextre_arm_1_wrist_roll, joint_dextre_arm_1_wrist_yaw
    // joint_dextre_arm_2_elbow_pitch, joint_dextre_arm_2_shoulder_pitch, joint_dextre_arm_2_shoulder_roll
-   // joint_dextre_arm_2_shoulder_yaw, joint_dextre_arm_2_wrist_pitch_yaw, joint_dextre_arm_2_wrist_roll
+   // joint_dextre_arm_2_shoulder_yaw, joint_dextre_arm_2_wrist_pitch, joint_dextre_arm_2_wrist_roll, joint_dextre_arm_2_wrist_yaw
    // joint_dextre_body
    // joint_mbs
    // joint_port_bga_1, joint_port_bga_2, joint_port_bga_3, joint_port_bga_4
@@ -165,12 +190,12 @@ bool receiveJointStateTlm(CommData_t* _cd,
        memcpy(&_js_canadarm[i], bp + offset, sizeof(float));
        offset += sizeof(float);
       }
-      for(int i = 0; i < 6; ++i)
+      for(int i = 0; i < 7; ++i)
       {
        memcpy(&_js_dextre_arm_1[i], bp + offset, sizeof(float));
        offset += sizeof(float);
       }
-      for(int i = 0; i < 6; ++i)
+      for(int i = 0; i < 7; ++i)
       {
        memcpy(&_js_dextre_arm_2[i], bp + offset, sizeof(float));
        offset += sizeof(float);
