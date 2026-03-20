@@ -33,8 +33,10 @@
 /**
  * MSSApp command codes
  */
-#define MSS_APP_NOOP_CC        0
-#define MSS_APP_CMD_CC         1
+#define MSS_APP_NOOP_CC           0
+#define MSS_APP_CMD_CC            1
+#define MSS_APP_GRASP_BATTERY_CC  2
+#define MSS_APP_RELEASE_BATTERY_CC 3
 
 /*************************************************************************/
 

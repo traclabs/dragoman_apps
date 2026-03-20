@@ -20,11 +20,12 @@ typedef struct
 bool setupComm( CommData_t* _cd, int _cfs_port, int _robot_port, const char* _cfs_ip, const char* _robot_ip);
 bool sendPoseCmd( CommData_t* _cd, float _pos[3], float _rot[4]);
 bool sendGroupCmd( CommData_t* _cd, char _group[30], char _state[30]);
+bool sendBatteryCmd( CommData_t* _cd, char _battery_name[30], const char* _command);
 bool receiveJointStateTlm(CommData_t* _cd,
   float _js_boom_clpa[4],
   float _js_etvcg[8],
   float _js_canadarm[7],
-  float _js_dextre_arm_1[6], float _js_dextre_arm_2[6], float* _js_dextre_body,
+  float _js_dextre_arm_1[7], float _js_dextre_arm_2[7], float* _js_dextre_body,
   float* _js_mbs,
   float _port_bga[4], float* _port_sarj,
   float _starboard_bga[4], float* _starboard_sarj,
